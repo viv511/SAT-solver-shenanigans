@@ -3,6 +3,8 @@
 *mainly a progress tracker*
 
 PAPERS:
+- https://arxiv.org/abs/2602.03407
+- https://hal.science/hal-05731061v1/file/costas-local-patterns-search-cost.pdf
 - https://ceur-ws.org/Vol-3201/paper2.pdf
 - https://arxiv.org/pdf/1102.5727v1
 - https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=1457262&tag=1

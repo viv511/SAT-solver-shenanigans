@@ -291,6 +291,35 @@ NOTE: first time trying to use Claude Code here for this project, poking at it's
 - Happy Thanksgiving!
 - Uploaded the symmetry broken Costas Array data today to the folder
 
+### 11.29.26
+- Turns out that the data was actually not symmetry broken, and I'd also like a lot more control over what I keep, so I might just work with the original data and symmetry break it myself (select based on my own conjectures)
+- Made a costas.py file to have the encoding and a costasSolve.py file to have the solver and testing code
+- Added a corner symmetry breaking constraint to the encoding, with the goal to create a "ultimate" scorecard that can be used for a specific order Costas Array and then help w the solve time
+  - General idea is to use the `data/costas_all/` folder to read all solutions within some order [n-k to n-1] range and symm break on all the solutions
+  - Use the resulting scorecard to help w/ the solve time of the order n Costas Array
+
+Useful terminology:
+- Sporadic vs Algebraic
+- Sporadic means found via SAT search and algebraic means found via algebraic construction methods
+
+https://hal.science/hal-05731061v1/file/costas-local-patterns-search-cost.pdf seems very useful rn
+
+todo:
+- check signal from scorecard
+- make files the handoff pt, no pysat
+- introduce calfwsat
+- make encoding better
+- make a website to import a costas solution, and test out just clicking to select a cell and then it will say yes or no and point out which cells are in conflict
+  - can also just drag and drop and edit existing sols, could be a cool idea?
+
+Potentially just taking a pause from code and reading other ideas/constructions from earlier papers would be good motivation for some non-trivial symmetry breaks that I can use in conjunction with this scorecard idea
+
+
+
+
+
+
+
 things to read:
 - https://github.com/topics/sat-solver
 - https://repositum.tuwien.at/bitstream/20.500.12708/200796/1/Biere%20Armin%20-%202024%20-%20Clausal%20Equivalence%20Sweeping.pdf
