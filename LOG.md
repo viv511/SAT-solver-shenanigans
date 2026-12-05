@@ -302,9 +302,20 @@ Useful terminology:
 - Sporadic vs Algebraic
 - Sporadic means found via SAT search and algebraic means found via algebraic construction methods
 
-https://hal.science/hal-05731061v1/file/costas-local-patterns-search-cost.pdf seems very useful rn
+Reading this paprer:
+- https://hal.science/hal-05731061v1/file/costas-local-patterns-search-cost.pdf
 
-todo:
+Potentially just taking a pause from code and reading other ideas/constructions from earlier papers would be good motivation for some non-trivial symmetry breaks that I can use in conjunction with this scorecard idea
+
+### 12.5.26
+
+- Top left symmetry break gives 2/8 solutions, so there is still symmetry. It might be useful to have a more aggressive break that only has one of the 8 solutions
+- Attempting to introduce a diagonal tie break as well on top of the top left symmetry break!
+  - Getting some cooler results, want to test soon (post finals hopefully!)
+
+To read: https://arxiv.org/pdf/2608.28690
+
+*todo:*
 - check signal from scorecard
 - make files the handoff pt, no pysat
 - introduce calfwsat
@@ -312,15 +323,10 @@ todo:
 - make a website to import a costas solution, and test out just clicking to select a cell and then it will say yes or no and point out which cells are in conflict
   - can also just drag and drop and edit existing sols, could be a cool idea?
 
-Potentially just taking a pause from code and reading other ideas/constructions from earlier papers would be good motivation for some non-trivial symmetry breaks that I can use in conjunction with this scorecard idea
-
-
-
-
-
-
 
 things to read:
+- https://arxiv.org/pdf/2608.28690
+- https://hal.science/hal-05731061v1/file/costas-local-patterns-search-cost.pdf seems very useful rn
 - https://github.com/topics/sat-solver
 - https://repositum.tuwien.at/bitstream/20.500.12708/200796/1/Biere%20Armin%20-%202024%20-%20Clausal%20Equivalence%20Sweeping.pdf
 - https://satcompetition.github.io/2026/downloads/satcomp26slides.pdf

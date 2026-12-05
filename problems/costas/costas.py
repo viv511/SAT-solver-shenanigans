@@ -1,5 +1,5 @@
 from pysat.formula import CNF
-from pysat.card import *
+from pysat.card import CardEnc, EncType
 
 '''
 Use the difference triangle construction:
@@ -97,7 +97,7 @@ def corner(N, K, flipI, flipJ):
                 cells.append(x(i, j, N))
     return cells
 
-def symmetryBreak(N, K, topId):
+def cornerBreak(N, K, topId):
     clauses = []
 
     first = set(corner(N, K, False, False))
@@ -111,13 +111,24 @@ def symmetryBreak(N, K, topId):
         clauses.extend(cardConstraint.clauses)
         topId = max(topId, cardConstraint.nv)
 
+    return clauses
+
+def diagBreak(N, topId):
+    clauses = []
+
+    t = topId + 1
     for a in range(N):
         for b in range(a):
-            clauses.append([-x(0, a, N), -x(b, 0, N)])
+            clauses.append([-x(0, a, N), -x(b, 0, N), t])
+
+    below = [x(i, j, N) for i in range(N) for j in range(i)]
+    above = [x(i, j, N) for i in range(N) for j in range(i + 1, N)]
+    cardConstraint = CardEnc.atmost(lits=below + [-v for v in above] + [t], bound=len(above), top_id=t, encoding=EncType.totalizer)
+    clauses.extend(cardConstraint.clauses)
 
     return clauses
 
-def generateCostasCNF(N, K, baseOnly):
+def generateCostasCNF(N, K, addDiagBreak, baseOnly):
     cnf = CNF()
 
     # Column + Height constraints, respectively:
@@ -126,7 +137,9 @@ def generateCostasCNF(N, K, baseOnly):
         cnf.extend(eachHeightUsedOnce(i, N))
 
     if K > 0:
-        cnf.extend(symmetryBreak(N, K, N * N))
+        cnf.extend(cornerBreak(N, K, cnf.nv))
+    if addDiagBreak:
+        cnf.extend(diagBreak(N, cnf.nv))
 
     rowColClauseCount = len(cnf.clauses)
 

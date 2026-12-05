@@ -7,21 +7,22 @@ from costas import generateCostasCNF, costasProperty, x
 
 # CONSTANTS
 COSTAS_ARRAY_SIZE = 17
-SYMMETRY_BREAK = True
+CORNER_BREAK = True
+DIAG_BREAK = True
 
 # (i,j) where i + j < CORNER should hold the fewest dots of all 4 corners (symm break!)
-CORNER = COSTAS_ARRAY_SIZE // 2
+CORNER = COSTAS_ARRAY_SIZE // 1
 
 NUM_ITERATIONS = 20
-PCT_RAND = 80
+PCT_RAND = 95
 
 TRUE_WEIGHT = 5
-FALSE_WEIGHT = TRUE_WEIGHT // (COSTAS_ARRAY_SIZE - 1)
+FALSE_WEIGHT = TRUE_WEIGHT / (COSTAS_ARRAY_SIZE - 1)
 
-NUM_PREV_ORDERS = 2
+NUM_PREV_ORDERS = 6
 
 def encodeCostas(baseOnly):
-    return generateCostasCNF(COSTAS_ARRAY_SIZE, CORNER if SYMMETRY_BREAK else 0, baseOnly)
+    return generateCostasCNF(COSTAS_ARRAY_SIZE, CORNER if CORNER_BREAK else 0, DIAG_BREAK, baseOnly)
 
 def printCostasArray(model):
     # use a O for positive lit, and a . for negative lit
@@ -114,14 +115,19 @@ def findAllSolutions():
 def loadOrder(m):
     return np.loadtxt(f"../../data/costas_all/Sorted_Costas_arrays_N={m}.txt", skiprows=1, dtype=int, ndmin=2)
 
-# same rule as symmetryBreak() in costas.py: keep the arrays whose (0, 0) corner has the fewest dots, and p[0] <= p^-1[0]
-# costas_all holds every rotation/flip, so this keeps exactly the solutions the symmetry broken encoding allows
 def symmetryBroken(P, K):
     m = P.shape[1]
     i = np.arange(m)
-    counts = [(a + b < K).sum(axis=1) for a, b in [(i, P), (m - 1 - i, P), (i, m - 1 - P), (m - 1 - i, m - 1 - P)]]
-    keep = (counts[0] <= counts[1]) & (counts[0] <= counts[2]) & (counts[0] <= counts[3])
-    keep &= P[:, 0] <= np.argmax(P == 0, axis=1)
+    keep = np.ones(len(P), dtype=bool)
+
+    if CORNER_BREAK:
+        counts = [(a + b < K).sum(axis=1) for a, b in [(i, P), (m - 1 - i, P), (i, m - 1 - P), (m - 1 - i, m - 1 - P)]]
+        keep &= (counts[0] <= counts[1]) & (counts[0] <= counts[2]) & (counts[0] <= counts[3])
+
+    if DIAG_BREAK:
+        diag = (P < i).sum(axis=1) - (P > i).sum(axis=1)
+        keep &= (diag < 0) | ((diag == 0) & (P[:, 0] <= np.argmax(P == 0, axis=1)))
+
     return P[keep]
 
 # TRUE_WEIGHT / FALSE_WEIGHT score of the known arrays of orders N - NUM_PREV_ORDERS .. N - 1, stretched onto N x N
@@ -131,8 +137,7 @@ def buildScorecard():
 
     for m in range(N - NUM_PREV_ORDERS, N):
         P = loadOrder(m)
-        if SYMMETRY_BREAK:
-            P = symmetryBroken(P, m * CORNER // N)
+        P = symmetryBroken(P, m * CORNER // N)
 
         grid = np.zeros((m, m))
         np.add.at(grid, (np.arange(m), P), 1)
@@ -146,7 +151,8 @@ def buildScorecard():
 
     return (scorecard / NUM_PREV_ORDERS).flatten()
 
-def plotAll(weights, solution):
+# sampled = True ==> weights came from sampleScorecard(), so show its settings instead of NUM_PREV_ORDERS
+def plotAll(weights, solution, sampled=False):
     w = np.array(weights).reshape(COSTAS_ARRAY_SIZE, COSTAS_ARRAY_SIZE)
     s = np.array(solution).reshape(COSTAS_ARRAY_SIZE, COSTAS_ARRAY_SIZE)
 
@@ -165,7 +171,14 @@ def plotAll(weights, solution):
         ax.set_xticks(range(COSTAS_ARRAY_SIZE))
         ax.set_yticks(range(COSTAS_ARRAY_SIZE))
 
-    plt.tight_layout()
+    # run settings above both plots, corner % = share of cells in the (0, 0) triangle i + j < CORNER
+    cornerPct = CORNER * (CORNER + 1) / 2 / COSTAS_ARRAY_SIZE ** 2 * 100
+    source = f"sampled: NUM_ITERATIONS = {NUM_ITERATIONS}, PCT_RAND = {PCT_RAND}" if sampled else f"prev orders {NUM_PREV_ORDERS}"
+    fig.suptitle(f"N = {COSTAS_ARRAY_SIZE}   |   corner break {'on' if CORNER_BREAK else 'off'} (i + j < {CORNER}, {cornerPct:.1f}% of cells)"
+                 f"   |   diag break {'on' if DIAG_BREAK else 'off'}\n"
+                 f"{source}   |   TRUE_WEIGHT = {TRUE_WEIGHT}, FALSE_WEIGHT = {FALSE_WEIGHT:.3g}")
+
+    plt.tight_layout(rect=(0, 0, 1, 0.92))
     plt.show()
 
 def sampleScorecard():
@@ -197,11 +210,13 @@ def costasMain():
     # groundTruth = findAllSolutions()
 
     weights = buildScorecard()
-    # weights = sampleScorecard() # relaxed samples of order N instead of the data
     plotAll(weights, groundTruth)
 
+    # relaxed samples of order N instead of the data:
+    # weights = sampleScorecard()
+    # plotAll(weights, groundTruth, sampled=True)
 
-print(f"COSTAS_ARRAY_SIZE = {COSTAS_ARRAY_SIZE}, SYMMETRY_BREAK = {SYMMETRY_BREAK}, CORNER = {CORNER}, "
+print(f"COSTAS_ARRAY_SIZE = {COSTAS_ARRAY_SIZE}, CORNER_BREAK = {CORNER_BREAK}, DIAG_BREAK = {DIAG_BREAK}, CORNER = {CORNER}, "
       f"NUM_PREV_ORDERS = {NUM_PREV_ORDERS}")
 
 costasMain()
