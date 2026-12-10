@@ -1,7 +1,10 @@
 # Credits/References
 - Dr. Marijn Heule, Dr. John Mackey, and Mr. Bernardo Subercaseaux for the initial inspiration
 - Various YT lectures and recordings the intuition and basics of SAT solvers
-- All the sources in [READINGS.md](READINGS.md) for the various papers, books, and readings
+- All the sources/references in [READINGS.md](READINGS.md) for the various papers, books, and readings
+- Vipin Bhat for the useful insights and conversations about this problem! :)
+
+
 - https://users.aalto.fi/~tjunttil/2020-DP-AUT/notes-sat/overview.html
 - https://codingnest.com/modern-sat-solvers-fast-neat-underused-part-1-of-n // https://codingnest.com/tag/sat/ (lovely resource)
 - https://jix.github.io/varisat/manual/0.2.0/formats/dimacs.html

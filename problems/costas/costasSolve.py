@@ -6,7 +6,7 @@ from pysat.solvers import Minisat22
 from costas import generateCostasCNF, costasProperty, x
 
 # CONSTANTS
-COSTAS_ARRAY_SIZE = 17
+COSTAS_ARRAY_SIZE = 16
 CORNER_BREAK = True
 DIAG_BREAK = True
 
@@ -181,6 +181,25 @@ def plotAll(weights, solution, sampled=False):
     plt.tight_layout(rect=(0, 0, 1, 0.92))
     plt.show()
 
+# just plot it for a given order m
+# all the breaks on this order
+def plotOrder(m):
+    K = m * CORNER // COSTAS_ARRAY_SIZE
+    P = symmetryBroken(loadOrder(m), K)
+
+    grid = np.zeros((m, m))
+    np.add.at(grid, (np.arange(m), P), 1)
+
+    plt.figure(figsize=(7, 6))
+    plt.imshow(grid, cmap="Greys", interpolation="nearest")
+    plt.colorbar()
+    plt.xticks(range(m))
+    plt.yticks(range(m))
+    plt.title(f"order {m}: {len(P)} arrays kept   |   corner break {'on' if CORNER_BREAK else 'off'} (i + j < {K})"
+              f"   |   diag break {'on' if DIAG_BREAK else 'off'}")
+    plt.tight_layout()
+    plt.show()
+
 def sampleScorecard():
     weights = returnWeightArray()
     baseClauses = encodeCostas(True).clauses
@@ -215,6 +234,9 @@ def costasMain():
     # relaxed samples of order N instead of the data:
     # weights = sampleScorecard()
     # plotAll(weights, groundTruth, sampled=True)
+
+plotOrder(16)
+exit(0)
 
 print(f"COSTAS_ARRAY_SIZE = {COSTAS_ARRAY_SIZE}, CORNER_BREAK = {CORNER_BREAK}, DIAG_BREAK = {DIAG_BREAK}, CORNER = {CORNER}, "
       f"NUM_PREV_ORDERS = {NUM_PREV_ORDERS}")

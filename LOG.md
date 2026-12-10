@@ -312,6 +312,9 @@ Potentially just taking a pause from code and reading other ideas/constructions 
 - Top left symmetry break gives 2/8 solutions, so there is still symmetry. It might be useful to have a more aggressive break that only has one of the 8 solutions
 - Attempting to introduce a diagonal tie break as well on top of the top left symmetry break!
   - Getting some cooler results, want to test soon (post finals hopefully!)
+- The main diagonal of a Costas Array is always a golomb ruler, so perhaps for 32x32 case I should try to insert a known ruler of length <= 32 and see if u can "solve the rest" of around it?
+- Also from Vipin:
+  - "Marijn Heule rlly thinks that order 16 is the best analog for what an order 32 array would look like, so hopefully you get some useful info"
 
 To read: https://arxiv.org/pdf/2608.28690
 
